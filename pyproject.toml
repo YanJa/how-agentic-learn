@@ -1,0 +1,13 @@
+[project]
+name = "how-agentic-learn"
+version = "0.0.0"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "tavily-python>=0.8.4,<0.9",
+    "python-dotenv>=1.2.4,<1.3",
+    "dotenv>=0.9.9",
+    "tavily>=1.1.0",
+]
+
+[tool.uv]
+package = false

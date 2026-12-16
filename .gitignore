@@ -19,6 +19,3 @@ wheels/
 
 # Nested git repos (don't track inner repositories)
 **/.git/
-
-# Runtime outputs
-**/runs/

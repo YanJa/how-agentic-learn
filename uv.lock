@@ -354,6 +354,7 @@ dependencies = [
     { name = "python-dotenv" },
     { name = "tavily" },
     { name = "tavily-python" },
+    { name = "tiktoken" },
 ]
 
 [package.dev-dependencies]
@@ -369,6 +370,7 @@ requires-dist = [
     { name = "python-dotenv", specifier = ">=1.2.4,<1.3" },
     { name = "tavily", specifier = ">=1.1.0" },
     { name = "tavily-python", specifier = ">=0.8.4,<0.9" },
+    { name = "tiktoken", specifier = ">=0.14.0,<0.15" },
 ]
 
 [package.metadata.requires-dev]

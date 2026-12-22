@@ -8,6 +8,7 @@ dependencies = [
     "dotenv>=0.9.9",
     "tavily>=1.1.0",
     "jsonschema>=4.26.0",
+    "tiktoken>=0.14.0,<0.15",
 ]
 
 [tool.uv]

@@ -1,0 +1,6 @@
+{
+  "walk_km_per_day": {
+    "value": 5.0,
+    "source": "/walk 5"
+  }
+}

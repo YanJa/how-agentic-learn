@@ -1,0 +1,22 @@
+{
+  "verified_at": "2026-12-22T14:50:06.654473+00:00",
+  "status": "passed",
+  "checked_measurements": 24,
+  "verifier_python": "3.13.13 (main, Apr 14 2026, 14:23:36) [Clang 22.1.3 ]",
+  "verifier_versions": {
+    "transformers": "5.18.0",
+    "tokenizers": "0.23.2",
+    "Jinja2": "3.1.6"
+  },
+  "matches_recorded_core_versions": true,
+  "checked_pairs": 12,
+  "checks": [
+    "source and asset hashes",
+    "saved input re-encoding",
+    "template/direct encoding agreement",
+    "per-token pieces and offsets",
+    "CSV raw-evidence agreement",
+    "structural equivalence and common prefixes"
+  ],
+  "scope": "Local tokenization only; no model quality, service usage, latency or cache hit claims"
+}

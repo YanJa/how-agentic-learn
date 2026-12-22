@@ -17,5 +17,8 @@ wheels/
 # macOS
 .DS_Store
 
+# Experiment downloaded assets (reproducible via prepare)
+**/assets/
+
 # Nested git repos (don't track inner repositories)
 **/.git/

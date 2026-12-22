@@ -1,0 +1,11 @@
+[project]
+name = "how-agentic-environment-08"
+version = "0.0.0"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "transformers>=5.18.0,<5.19",
+    "Jinja2>=3.1.6,<3.2",
+]
+
+[tool.uv]
+package = false

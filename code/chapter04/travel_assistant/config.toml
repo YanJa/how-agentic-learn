@@ -1,0 +1,36 @@
+# 基础循环不默认启用新组件；通过 --knowledge 和 --memory 分别或组合接入。
+max_calls = 10
+max_tools = 16
+max_searches = 4
+output_dir = "runs"
+knowledge_dir = "cases/long_guide/knowledge"
+memory_path = "workspace/preferences.sqlite"
+task = "读取 A.md 中的旅行偏好和 B.md 中的行程约束，搜索相关资料，为我安排杭州两日游。给出路线、交通建议、预算估算和需确认的事项，并附实际搜索所得的来源链接。将方案保存为 itinerary.md，再回读确认。"
+
+knowledge_task = "只根据本地杭州指南，解释杭州东站接人为什么容易走错出口，区分地铁 1、4 号线与 6、19 号线的车站，引用原文位置并说明资料的时间限制，不查询网页。"
+
+[plugins]
+mcp = false
+maps = false
+skill = false
+discovery = false
+knowledge = false
+memory = false
+
+[context]
+max_tokens = 32000
+reserve_tokens = 4000
+
+# 持久偏好在此范围内读取；更换用户或行程时同时更换标识。
+[scope]
+user_id = "traveler-a"
+task_id = "hangzhou"
+
+[retrieval]
+mode = "lexical"
+size = 420
+overlap = 100
+window = 10
+# 留空时使用 retrieval.py 中固定版本的模型；也可填写已下载模型的本地目录。
+embedding_path = ""
+reranker_path = ""

@@ -9,6 +9,7 @@ dependencies = [
     "tavily>=1.1.0",
     "jsonschema>=4.26.0",
     "tiktoken>=0.14.0,<0.15",
+    "rank-bm25>=0.2.2,<0.3",
 ]
 
 [tool.uv]

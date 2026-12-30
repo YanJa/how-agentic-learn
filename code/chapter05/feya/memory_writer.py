@@ -21,6 +21,8 @@ SYSTEM = ('你是 Feya 的记忆整理器，只从当前用户消息提出值得
 
 
 def messages(payload):
+    # 把 payload（当前消息 + 当前范围 + 已有记忆 + 最近用户消息）包成一次模型调用输入；
+    # 不含数据库 UUID / 时间戳等非语义字段
     return [{'role':'system','content':SYSTEM},
             {'role':'user','content':json.dumps(payload,ensure_ascii=False)}]
 
@@ -39,6 +41,8 @@ def validate(text, source, scope):
     for item in items:
         if not isinstance(item,dict):
             rejected.append({'reason':'候选不是对象'});continue
+        # 逐项校验：字段齐全且全为字符串、长度限制、kind 枚举、scope 一致、
+        # quote 必须逐字出现在用户当前原话 source['text'] 里（防伪造引文）
         valid=(set(item)=={'key','title','value','kind','scope','quote'} and
                all(isinstance(v,str) for v in item.values()) and
                0<len(item['key'])<=80 and 0<len(item['title'])<=80 and

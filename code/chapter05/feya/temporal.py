@@ -61,6 +61,7 @@ class TemporalMemory:
             return self.insert(db,event)
 
     def keys(self, scope):
+        # 当前 scope（含 global）下所有被时间管理的安排 key
         return [r['key'] for r in self.store.rows('SELECT DISTINCT key FROM temporal_events WHERE scope IN (?,?)',('global',scope))]
 
     def record(self, event):
@@ -112,6 +113,7 @@ class TemporalMemory:
                 'value':value,'events':selected,'status':'known' if value is not None else 'unknown'}
 
     def memories(self, scope, effective_at, known_at, key=None):
+        # 把时间解析结果转成 Feya 通用记忆记录格式，供 snapshot/respond 直接拼进输入
         results=[self.resolve(k,scope,effective_at,known_at) for k in ([key] if key else self.keys(scope))]
         records=[]
         for result in results:

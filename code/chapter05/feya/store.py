@@ -53,6 +53,7 @@ class Store:
             db.close()
 
     def rows(self, sql, args=()):
+        # 通用查询：返回 list[dict]，方便直接拼 JSON 给前端
         with self.connect() as db:
             return [dict(r) for r in db.execute(sql,args).fetchall()]
 
@@ -91,9 +92,11 @@ class Store:
         return rows[0]
 
     def history(self, scope):
+        # 「完整历史」模式的材料：global + 当前 scope 的全部原始消息（不改写、不摘要）
         return self.rows('SELECT m.*,s.scope FROM messages m JOIN sessions s ON m.session_id=s.id WHERE s.scope IN (?,?) ORDER BY m.created,m.rowid',('global',scope))
 
     def memories(self, history=False):
+        # 默认只看 active（界面「记忆抽屉」）；history=True 返回所有状态（版本回溯页）
         where='' if history else "WHERE status='active'"
         return self.rows('SELECT * FROM memories '+where+' ORDER BY created DESC,rowid DESC')
 
@@ -108,6 +111,7 @@ class Store:
         return list(by_key.values())
 
     def propose(self, data):
+        # 模型提的候选先存 proposals（status=pending），等用户点确认后才进 memories
         row={'id':uid(),'data':data,'status':'pending','created':now()}
         with self.connect() as db:
             db.execute('INSERT INTO proposals VALUES (?,?,?,?)',(row['id'],json.dumps(data,ensure_ascii=False),'pending',row['created']))
@@ -150,6 +154,8 @@ class Store:
         return result
 
     def edit(self, memory_id, value, kind=None):
+        # 手动纠正：只允许编辑 active 记忆；生成一个新版本（event_time=现在），
+        # 旧版会被 superseded 保留，原话 quote 清空并标记 source_id=None（人工维护）
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             r=db.execute('SELECT * FROM memories WHERE id=?',(memory_id,)).fetchone()
@@ -196,5 +202,6 @@ class Store:
             db.execute('UPDATE calls SET status=?,response=? WHERE id=?',(status,json.dumps(response,ensure_ascii=False),id_))
 
     def export(self):
+        # 显式导出：会话/消息/记忆/候选/运行/调用/时间事件；不含设置与密钥
         # Explicit user export; credentials and connection settings are not included.
         return {t:self.rows('SELECT * FROM '+t) for t in ('sessions','messages','memories','proposals','runs','calls','temporal_events')}

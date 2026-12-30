@@ -1,4 +1,9 @@
-"""Feya: local-first personal assistant. Run python app.py; no build step."""
+"""第 5 章 Feya：本地优先的个人助手（FastAPI + SQLite + 静态前端）。
+
+运行 python app.py 即可，无需构建步骤。
+本文件是 HTTP 接口层：只做参数校验、鉴权、锁与状态持久化，
+真正的记忆逻辑在 store.py（存储）和 engine.py（选记忆/回答/提候选）。
+"""
 import argparse
 import json
 import os
@@ -79,19 +84,26 @@ class EditInput(BaseModel):
 
 
 def create_app(data_dir=None, access_token=None, provider_factory=Provider):
+    """创建 FastAPI 应用：挂上 SQLite 存储、访问口令鉴权、全局锁与所有 /api 路由。
+    - 模型 API 密钥只放在进程内存 state['key']（不写库、不输出）；
+    - 访问口令（access_token）只保护本地 HTTP 接口，两套凭据不要混。
+    """
     store=Store(Path(data_dir or os.environ.get('FEYA_DATA_DIR') or DEFAULT_DATA)/'feya.sqlite')
     token=access_token or os.environ.get('FEYA_ACCESS_TOKEN') or secrets.token_urlsafe(24)
-    state={'key':os.environ.get('LLM_API_KEY','')}
-    lock=threading.Lock()
+    state={'key':os.environ.get('LLM_API_KEY','')}  # 仅内存：重启即失，可用环境变量预填
+    lock=threading.Lock()  # 单进程串行化：同一时刻只允许一个写/模型操作
     app=FastAPI(title='Feya',docs_url=None,redoc_url=None,openapi_url=None)
     app.state.store=store;app.state.token=token
 
     @app.middleware('http')
     async def authentication(request:Request,call_next):
+        # /api/* 需要 Bearer 口令（从页面拿到的 access token，不是模型密钥）
         if request.url.path.startswith('/api/'):
             supplied=request.headers.get('authorization','').removeprefix('Bearer ')
-            if not secrets.compare_digest(supplied,token):return JSONResponse({'detail':'请输入启动窗口中的访问口令。'},status_code=401)
+            if not secrets.compare_digest(supplied,token):
+                return JSONResponse({'detail':'请输入启动窗口中的访问口令。'},status_code=401)
         response=await call_next(request)
+        # 安全响应头：禁缓存、禁内联脚本、禁被 iframe 嵌入；本应用不引用外部资源
         response.headers['X-Content-Type-Options']='nosniff'
         response.headers['Referrer-Policy']='no-referrer'
         response.headers['Cache-Control']='no-store'
@@ -99,17 +111,21 @@ def create_app(data_dir=None, access_token=None, provider_factory=Provider):
         return response
 
     def config():
+        # 环境变量默认值 + 数据库里用户保存的设置（用户设置优先）
         return {'base_url':os.environ.get('LLM_BASE_URL','https://api.deepseek.com'),
             'model':os.environ.get('LLM_MODEL','deepseek-flash'),'thinking_disabled':True,'auto_save':False,
             'writer_mode':'api',**store.settings()}
 
     def engine():
+        # 组装 Engine：回答模型 = API Provider；整理模型默认也是 API，
+        # 若 writer_mode 选了 base/trained 则使用实验 5-5 的本地整理服务。
         if not state['key']:raise HTTPException(400,'请先在设置中配置 API。')
         settings=config();provider=provider_factory(store,settings,state['key'])
         writer=local_writer(store,settings['writer_mode']) if settings['writer_mode']!='api' else provider
         return Engine(store,provider,writer)
 
     def guarded(fn):
+        # 用非阻塞锁把写/模型操作串行化；同一时间只能一个请求，冲突返 409、未处理请求可凭 request_id 避免重跑
         def invoke(*args,**kwargs):
             if not lock.acquire(blocking=False):raise HTTPException(409,'Feya 正在处理上一项操作，请稍后再试。')
             try:return fn(*args,**kwargs)
@@ -120,6 +136,7 @@ def create_app(data_dir=None, access_token=None, provider_factory=Provider):
 
     @app.get('/api/state')
     def get_state():
+        # 页面初始化：一次拿齐设置（不含密钥）、会话、记忆、候选、最近运行、时间事件
         runs=store.rows('SELECT id,kind,session_id,status,created FROM runs ORDER BY created DESC LIMIT 30')
         return {'settings':{**config(),'key_configured':bool(state['key']),
                             'local_writer_configured':bool(os.environ.get('FEYA_WRITER_TOKEN'))},
@@ -131,12 +148,14 @@ def create_app(data_dir=None, access_token=None, provider_factory=Provider):
     @app.post('/api/settings')
     def set_settings(body:SettingsInput):
         def change():
+            # 安全校验：服务地址不能带密钥/查询参数；远程必须 https，仅本机可用 http
             parsed=urlparse(body.base_url)
             if parsed.username or parsed.password or parsed.query or parsed.fragment or not parsed.hostname:
                 raise ValueError('服务地址不能包含密钥、查询参数或账户信息。')
             if parsed.scheme!='https' and not(parsed.scheme=='http' and parsed.hostname in ('localhost','127.0.0.1','::1')):
                 raise ValueError('远程模型服务请使用 HTTPS；本机服务可以使用 HTTP。')
             old=config()
+            # 改了地址或要求清除 → 丢弃旧密钥；新密钥只存内存
             if body.clear_key or old['base_url']!=body.base_url.rstrip('/'):
                 state['key']=''
             if body.api_key and not body.clear_key:state['key']=body.api_key.strip()
@@ -147,10 +166,12 @@ def create_app(data_dir=None, access_token=None, provider_factory=Provider):
 
     @app.post('/api/temporal')
     def temporal_write(body:TemporalInput):
+        # 写入一条时间事件（生效日/获知日）；来源与逐字引用由 temporal.record 校验
         return guarded(lambda:{'inserted':store.temporal.record(body.model_dump())})()
 
     @app.post('/api/test')
     def test_connection():
+        # “测试连接”：发一条最短的模型调用，记录用量（会真实消耗 token）
         def call():
             e=engine();rid=store.start_run('connection','',{},uid())
             try:
@@ -163,6 +184,7 @@ def create_app(data_dir=None, access_token=None, provider_factory=Provider):
 
     @app.post('/api/sessions')
     def new_session(body:SessionInput):
+        # 新建会话：scope 留空或写 global 都归为日常通用范围
         def add():
             scope=body.scope.strip()
             if not scope or scope.lower()=='global':scope='global'
@@ -171,22 +193,29 @@ def create_app(data_dir=None, access_token=None, provider_factory=Provider):
 
     @app.get('/api/sessions/{session_id}')
     def session(session_id:str):
+        # 读一个会话的元信息与全部消息
         try:return {'session':store.session(session_id),'messages':store.messages(session_id)}
         except ValueError as exc:raise HTTPException(404,str(exc)) from None
 
     @app.post('/api/chat')
     def chat(body:ChatInput):
         def work():
+            # 一次对话的主流程：
+            # 1) 保存用户原话（可带补录日期 / 时间查询两个日期）
+            # 2) snapshot 选记忆 → respond 调模型回答（mode: history/memory/readback）
+            # 3) 若 remember=True 且非时间查询：extract 提炼候选（待用户确认）
             if body.mode not in ('history','memory','readback'):raise ValueError('未知记忆方式')
             e=engine();s=store.session(body.session_id)
             event_time=now()
             if body.event_date:
+                # 补录旧对话：显式指定原消息发生时间（不能是未来日期）
                 if not re.fullmatch(r'\d{4}-\d{2}-\d{2}',body.event_date):raise ValueError('补录日期格式应为 YYYY-MM-DD')
                 date=datetime.fromisoformat(body.event_date).replace(tzinfo=timezone.utc)
                 if date.date()>datetime.now(timezone.utc).date():raise ValueError('补录日期不能晚于今天')
                 event_time=date.isoformat(timespec='milliseconds')
             temporal_query=None
             if body.temporal_key:
+                # 时间记忆查询：同时给「所问的生效日」和「允许知道的截止日」
                 from temporal import day
                 temporal_query={'key':body.temporal_key,'effective_at':day(body.effective_at),
                                 'known_at':day(body.known_at)}
@@ -204,6 +233,7 @@ def create_app(data_dir=None, access_token=None, provider_factory=Provider):
                 if body.remember and not temporal_query:
                     try:result['memory_update']=e.extract(rid,source,s['scope'],config()['auto_save'])
                     except (ModelError,ValueError,TypeError,KeyError) as exc:
+                        # 整理失败不影响已经给出的回答，单独记录 memory_error
                         result['memory_error']=str(exc) if isinstance(exc,ModelError) else '记忆候选格式检查未通过，本轮未完成整理。'
                 store.finish(rid,result,'partial' if result.get('memory_error') else 'completed')
                 return {'run_id':rid,**result,'usage':usage(store.run(rid))}
@@ -217,6 +247,8 @@ def create_app(data_dir=None, access_token=None, provider_factory=Provider):
 
     @app.post('/api/compare')
     def compare(body:ChatInput):
+        # 观察室：对同一份快照、同一个问题，并行跑 history / memory / readback 三种方式；
+        # 只读不写（不写入会话消息，不产生候选）。
         def work():
             e=engine();s=store.session(body.session_id)
             snapshot=e.snapshot(s['scope'],body.text)
@@ -238,6 +270,7 @@ def create_app(data_dir=None, access_token=None, provider_factory=Provider):
 
     @app.post('/api/writer-compare')
     def writer_compare(body:WriterCompareInput):
+        # 整理模型比较（实验 5-5）：在隔离副本里分别用 base/trained 整理同一句话，看候选差异
         def work():
             fields=('key','title','value','kind','scope','quote')
             if body.use_example:
@@ -259,10 +292,12 @@ def create_app(data_dir=None, access_token=None, provider_factory=Provider):
 
     @app.post('/api/proposals/{proposal_id}')
     def decide(proposal_id:str,body:DecisionInput):
+        # 用户确认/拒绝一条记忆候选（accept=True 才写入正式记忆）
         return guarded(lambda:{'memory':store.decide(proposal_id,body.accept)})()
 
     @app.patch('/api/memories/{memory_id}')
     def edit(memory_id:str,body:EditInput):
+        # 手动纠正一条 active 记忆：生成新版本，旧版保留（status 变 superseded）
         def update():
             if not body.value.strip():raise ValueError('记忆内容不能为空')
             return store.edit(memory_id,body.value.strip(),body.kind)
@@ -270,6 +305,7 @@ def create_app(data_dir=None, access_token=None, provider_factory=Provider):
 
     @app.delete('/api/memories/{memory_id}')
     def withdraw(memory_id:str):
+        # 停用记忆（不是删历史：原话和旧版本都还在，见 Store.withdraw）
         return guarded(lambda:store.withdraw(memory_id) or {'ok':True})()
 
     @app.get('/api/memories')
@@ -277,23 +313,28 @@ def create_app(data_dir=None, access_token=None, provider_factory=Provider):
 
     @app.get('/api/source/{source_id}')
     def source(source_id:str,scope:str='global'):
+        # 按来源编号回读原话（限定在当前 scope 或 global 内）
         try:return store.source(source_id,scope)
         except ValueError as exc:raise HTTPException(404,str(exc)) from None
 
     @app.get('/api/runs/{run_id}')
     def run(run_id:str):
+        # 查看一次运行的完整轨迹：每次模型调用的请求/响应、用量等
         try:
             r=store.run(run_id);r['usage']=usage(r);return r
         except ValueError as exc:raise HTTPException(404,str(exc)) from None
 
     @app.get('/api/export')
-    def export():return JSONResponse(store.export(),headers={'Content-Disposition':'attachment; filename="feya-export.json"'})
+    def export():
+        # 导出会话/记忆/运行记录（不含 API 密钥）
+        return JSONResponse(store.export(),headers={'Content-Disposition':'attachment; filename="feya-export.json"'})
 
     @app.get('/')
     def index():return FileResponse(HERE/'web/index.html')
 
     @app.get('/{filename}')
     def asset(filename:str):
+        # 静态前端资源白名单（防路径穿越）
         if filename not in ('app.js','style.css','icon.svg','manifest.webmanifest'):raise HTTPException(404)
         return FileResponse(HERE/'web'/filename)
 

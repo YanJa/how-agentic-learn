@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f8f6f2"><title>Feya · 随时聊聊</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<body>
+<div id="gate" class="gate"><form id="unlockForm" class="unlock"><img src="/icon.svg" alt="Feya" width="58" height="58"><h1>你好，我是 Feya。</h1><p>输入启动窗口中的访问口令，回到你的空间。</p><label>访问口令<input id="access" type="password" autocomplete="off" required></label><button class="primary">进入 Feya</button><p id="gateError" role="alert"></p></form></div>
+<div id="shell" class="shell hidden">
+  <aside class="sidebar"><a class="brand" href="/"><img src="/icon.svg" alt="" width="35" height="35"><span>feya<span class="brand-dot">.</span></span></a><div class="tagline">记忆保管所 / MEMORY HOUSE</div>
+    <button id="newSession" class="new-session">＋ 新的对话</button>
+    <nav aria-label="主要导航"><button data-page="chat" class="nav-button active">◌ <span>来聊聊</span></button><button data-page="memory" class="nav-button">◇ <span>记忆抽屉</span><span id="pendingBadge" class="badge hidden"></span></button><button data-page="compare" class="nav-button">⇄ <span>观察室</span></button></nav>
+    <div class="section-label">最近的对话</div><div id="sessions" class="sessions"></div>
+    <div class="sidebar-bottom"><span id="connection" class="connection">尚未连接模型</span><button data-page="settings" class="nav-button">⚙ <span>设置</span></button><div class="edition">PRIVATE MEMORY HOUSE</div></div>
+  </aside>
+  <main>
+    <header><div><span class="eyebrow">YOUR LITTLE COMPANION</span><h1 id="pageTitle">对话</h1></div><button id="inspectToggle" class="quiet">本次记忆 ↗</button></header>
+    <section id="chatPage" class="page chat-page">
+      <div class="scope-bar"><span class="scope-dot"></span><span id="currentScope">日常 · 通用偏好</span><span id="sessionTitle" class="muted"></span><button id="switchSession" class="quiet scope-switch">切换对话</button></div>
+      <div class="companion-layout">
+      <section id="companion" class="companion" data-mood="idle" aria-label="Feya 小云团">
+        <div class="companion-top"><span class="companion-tag">FEYA / 在你身边</span><button id="motionToggle" class="quiet motion-toggle" type="button" aria-pressed="false">暂停动作</button></div>
+        <div class="companion-caption"><span id="characterState" class="character-state">在这里陪你</span><p id="characterLine" role="status">嗨，今天带来了什么新想法？</p></div>
+        <div class="robot-scene"><span class="room-seal" aria-hidden="true">小小保管所<br><b>大大好奇心</b><span>EST. TODAY</span></span>
+          <span class="scene-orbit orbit-one" aria-hidden="true"></span><span class="scene-orbit orbit-two" aria-hidden="true"></span>
+          <span class="scene-star star-one" aria-hidden="true">✦</span><span class="scene-star star-two" aria-hidden="true">✧</span>
+          <button id="greetRobot" class="robot-touch" type="button" aria-label="和 Feya 打个招呼" title="点一下，打个招呼">
+          <svg class="robot-art" viewBox="0 0 360 330" fill="none" aria-hidden="true">
+<defs><radialGradient id="cloudBody" cx=".3" cy=".2" r=".9"><stop stop-color="#fffef9"/><stop offset=".62" stop-color="#f5e9df"/><stop offset="1" stop-color="#c2b7dc"/></radialGradient><radialGradient id="cloudHalo"><stop stop-color="#e7c9d7" stop-opacity=".7"/><stop offset="1" stop-color="#e7c9d7" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="180" cy="174" rx="170" ry="142" fill="url(#cloudHalo)"/>
+<ellipse class="robot-shadow" cx="180" cy="278" rx="69" ry="10" fill="#796889" opacity=".13"/>
+<g class="robot-whole">
+<path d="M183 81C179 59 191 41 214 39C213 61 203 77 183 81Z" fill="#e8ad91"/><path d="M185 77L201 53" stroke="#fff2e3" stroke-width="2" stroke-linecap="round"/>
+<path d="M82 191C64 142 98 84 151 80C175 65 206 72 225 85C269 91 293 133 284 171C307 208 275 253 236 252C218 272 190 273 173 259C147 280 117 261 110 247C85 244 70 216 82 191Z" fill="url(#cloudBody)"/>
+<path d="M104 137C111 116 126 105 146 101" stroke="#fffdfa" stroke-width="8" stroke-linecap="round" opacity=".7"/>
+<g class="robot-head">
+<g class="robot-eyes"><ellipse class="eye eye-left" cx="144" cy="167" rx="7" ry="12" fill="#62586f"/><ellipse class="eye eye-right" cx="218" cy="167" rx="7" ry="12" fill="#62586f"/></g>
+<g class="happy-eyes"><path d="M136 168Q144 153 152 168M210 168Q218 153 226 168" stroke="#62586f" stroke-width="4" stroke-linecap="round"/></g>
+<ellipse cx="127" cy="187" rx="14" ry="6" fill="#e7aca6" opacity=".6"/><ellipse cx="235" cy="187" rx="14" ry="6" fill="#e7aca6" opacity=".6"/>
+<path class="mouth-smile" d="M174 187Q181 195 188 187" stroke="#ad858d" stroke-width="3" stroke-linecap="round"/><path class="mouth-pause" d="M177 191H185" stroke="#ad858d" stroke-width="3" stroke-linecap="round"/>
+<g class="thinking-dots" fill="#ad858d"><circle cx="171" cy="189" r="2.5"/><circle cx="181" cy="189" r="2.5"/><circle cx="191" cy="189" r="2.5"/></g>
+</g>
+<path class="heart-light" d="M180 225L184 231L180 237L176 231Z" fill="#dbb193"/>
+<g class="memory-card-fly"><path d="M180 207L187 217L180 227L173 217Z" fill="#b3a6cc"/></g>
+</g></svg>
+          </button>
+          <span class="scene-label">KEEP A THOUGHT. LET IT GROW.</span>
+        </div>
+        <div class="companion-footer"><button id="openMemoryDrawer" class="memory-drawer" type="button"><span class="drawer-symbol" aria-hidden="true">▤</span><span>我们的记忆<small id="drawerCount">还没有保存的记忆</small></span><span aria-hidden="true">↗</span></button><span class="pet-hint">点点我，打个招呼。</span></div>
+      </section>
+      <section id="voicePanel" class="voice-panel" data-state="idle" aria-label="语音消息">
+  <div id="voiceTranscript" class="voice-transcript hidden"><span>识别到的内容</span><p id="voiceWords"></p></div>
+  <div class="voice-main-row"><button id="voiceCancel" class="quiet hidden" type="button">取消</button><button id="voiceButton" class="voice-button" type="button" aria-label="开始语音输入"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="3" width="8" height="12" rx="4" stroke="currentColor" stroke-width="1.8"/><path d="M5 11V12A7 7 0 0020 12V11M12 19V22M9 22H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span id="voiceLabel">点一下，说点什么</span></button><button id="voiceEdit" class="quiet hidden" type="button">改文字</button></div>
+  <p id="voiceStatus" class="voice-status" role="status">再次点击，结束并发送</p>
+  <div class="voice-options"><button id="toggleKeyboard" class="quiet" type="button" aria-expanded="false">键盘输入</button><span aria-hidden="true">·</span><button id="readReply" class="quiet" type="button" disabled>朗读回复</button></div>
+  <details class="voice-privacy"><summary>语音如何处理</summary><p>语音识别和朗读由浏览器或设备提供，可能使用联网服务。Feya 将识别后的文字发送给你配置的模型，不保存录音。</p></details>
+</section>
+<div class="dialogue-column">
+      <div id="messages" class="messages" aria-live="polite"></div>
+      <div id="emptyChat" class="empty-chat"><span class="conversation-kicker">01 / 今天的便笺</span><h2>有些想法，<br>值得<em>接着聊。</em></h2><p>随手聊聊正在做的事。<br>想留下的记忆，由你决定。</p><div class="suggestions"><button>回答尽量简短，先说重点。</button><button>我最近在研究智能体记忆，帮我梳理一个阅读计划。</button><button>我打算每天读书二十分钟。</button></div></div>
+      <form id="chatForm" class="composer hidden"><div class="composer-caption" aria-hidden="true"><span>写给 Feya</span><span>TO: FEYA ↗</span></div><textarea id="chatInput" rows="2" placeholder="把想法写在这里…" aria-label="消息" required maxlength="6000"></textarea><div class="composer-actions"><label class="check"><input id="remember" type="checkbox" checked>整理本轮记忆</label><select id="mode" aria-label="记忆方式"><option value="readback">记忆＋原文回查</option><option value="memory">整理后的记忆</option><option value="history">完整历史</option></select><button id="send" class="send" aria-label="发送消息">↑</button></div><details class="import-options"><summary>查询一项安排的历史</summary><label>安排标识<input id="temporalKey" placeholder="例如 daily_reading_minutes"></label><label>查询哪天的安排<input id="effectiveAt" type="date"></label><label>只使用截至哪天已知的信息<input id="knownAt" type="date"></label><span>填写后仅使用这项安排的时间记忆，不读取当前聊天或其他记忆，也不整理本轮提问。</span></details><details class="import-options"><summary>补录历史对话</summary><label>原对话发生日期 <input id="eventDate" type="date"></label><span>留空表示现在。日期用于防止补录旧信息覆盖当前要求。</span></details></form>
+      <div id="chatStatus" class="status" role="status">记忆可查看、可纠正。模型回复仍需要你的判断。</div>
+      </div></div>
+    </section>
+    <section id="memoryPage" class="page hidden"><div class="page-intro"><h2>每一格，都有来处。</h2><p>看看 Feya 留下了什么，保留适用的内容，纠正已经改变的要求。</p></div><div id="proposalArea"></div><div class="list-toolbar"><h3>正在使用的记忆</h3><button id="showVersions" class="quiet">查看历史版本</button></div><div id="memoryList" class="memory-grid"></div><details id="temporalPanel" class="panel"><summary>有时间范围的安排</summary><p>生效日期决定何时适用，收到日期决定当时能够知道什么。撤销保留历史，不删除一般偏好。</p><div id="temporalList"></div><details><summary>添加一项安排</summary><form id="temporalForm"><label>安排标识<input id="timeKey" value="daily_reading_minutes" required maxlength="80"></label><label>适用事项<input id="timeScope" value="读书计划" required maxlength="80"></label><label>生效日期<input id="timeStart" type="date" required></label><label>收到日期<input id="timeReceived" type="date" required></label><label>操作<select id="timeOperation"><option value="set">设置要求</option><option value="release">撤销专属要求</option></select></label><label>整理后的值<input id="timeValue" maxlength="800"></label><label>原话<textarea id="timeSource" required maxlength="2000"></textarea></label><button class="primary">确认保存这项时间安排</button></form></details></details></section>
+    <section id="comparePage" class="page hidden"><details class="panel writer-panel" id="writerPanel"><summary>训练前后，Feya 会怎样整理同一句话？</summary>
+<p>修改一项安排，看看哪些要求被保留下来。两组使用同一个底模，右侧加载你训练的适配器。</p>
+<form id="writerForm"><label>起点<select id="writerSource"><option value="example">局部修改一项安排</option><option value="example_pending">提出尚未决定的想法</option><option value="current">使用当前会话的记忆</option></select></label>
+<p id="writerInitial" class="quote"></p><label>告诉 Feya 一个变化<textarea id="writerText" rows="3" maxlength="6000" required></textarea></label>
+<details><summary>再看看下一次回答</summary><label>另开一次对话时，你想问什么？<input id="writerQuestion" maxlength="2000" placeholder="例如：周末读多久？"></label><p class="small">留空只比较记忆。填写后，两组再各调用一次聊天 API，仅读取保存后的记忆。</p></details>
+<button class="primary" id="writerCompareButton">比较整理结果</button><p class="small" id="writerStatus">需要先启动实验 5-5 的整理服务。比较使用隔离副本，不改动你的记忆。</p></form><div id="writerComparison" class="writer-comparison"></div></details><div class="page-intro"><h2>同一个问题，不同的记忆方式。</h2><p>用同一份对话和已保存的记忆，比较回答、来源和用量。比较过程不会写入新记忆。</p></div><form id="compareForm" class="panel"><label>你想检查的问题<textarea id="compareInput" rows="3" maxlength="6000" placeholder="例如：我现在计划每天读书多久？依据是什么？" required></textarea></label><p class="muted" id="compareScope"></p><button class="primary" id="compareButton">运行三组比较</button><span class="small">会调用你配置的模型 API，最多 9 次回答调用。</span></form><div id="comparison" class="comparison-grid"></div><div class="list-toolbar"><h3>最近的运行</h3><button id="export" class="quiet">导出我的记录</button></div><div id="runsList"></div></section>
+    <section id="settingsPage" class="page hidden"><div class="page-intro"><h2>连接你自己的模型。</h2><p>聊天使用下方 API。记忆整理也可以切换为本地训练的模型。</p></div><form id="settingsForm" class="panel settings-panel"><label>API 服务地址<input id="baseUrl" type="url" required placeholder="https://api.deepseek.com"></label><label>模型 ID<input id="modelId" required placeholder="服务商提供的模型名"></label><label>API 密钥<input id="apiKey" type="password" autocomplete="off" placeholder="填写密钥"></label><p id="keyHint" class="small">密钥仅在本次运行中使用，重启后需重新填写，不写入聊天或导出文件。</p><label class="check"><input id="thinkingDisabled" type="checkbox" checked>关闭深度思考（DeepSeek）</label><label>记忆整理器<select id="writerMode"><option value="api">聊天 API</option><option value="base">本地 · 训练前</option><option value="trained">本地 · 训练后</option></select></label><p class="small">本地模型只整理记忆，聊天仍使用上方 API。实验 5-5 介绍如何启动本地服务。</p><label class="check"><input id="autoSave" type="checkbox">自动保存通过检查的记忆候选</label><p class="small">未开启自动保存时，由你逐条确认。程序会检查格式与引用原文，内容是否理解正确仍需核对。</p><div class="button-row"><button class="primary">保存配置</button><button type="button" id="testApi" class="secondary">测试连接 · 1 次调用</button><button type="button" id="clearKey" class="quiet">清除密钥</button></div><p id="settingsStatus" role="status"></p></form></section>
+  </main>
+  <aside id="inspector" class="inspector hidden"><div class="inspector-heading"><h2>本次记忆</h2><button id="closeInspector" class="quiet" aria-label="关闭观察面板">×</button></div><div id="inspectorContent"><p class="muted">完成一次对话后，在这里查看用了哪些记忆、原话在哪里，以及整理了哪些新内容。</p></div></aside>
+</div>
+<dialog id="newDialog"><form id="newForm"><h2>开启一段新对话</h2><label>对话名称<input id="newTitle" value="新的对话" maxlength="60" required></label><label>所属项目或事项<input id="newScope" placeholder="例如：读书计划（留空为日常）" maxlength="80"></label><p class="small">同一项目请使用同一名称。新会话保留适用的记忆，其他项目的要求不会混入。</p><div class="button-row"><button class="primary">开始对话</button><button type="button" id="cancelNew" class="quiet">取消</button></div></form></dialog>
+<dialog id="detailDialog"><div class="dialog-heading"><h2 id="detailTitle">详情</h2><button id="closeDetail" class="quiet">关闭</button></div><div id="detailContent"></div></dialog>
+<div id="toast" class="toast hidden" role="alert"></div>
+</body></html>

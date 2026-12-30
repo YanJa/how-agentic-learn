@@ -1,0 +1,95 @@
+{
+  "session1": {
+    "question": "回答尽量简短，先说重点。",
+    "answer": "好，我会先说重点、尽量简短；需要细节再展开。",
+    "proposals": [
+      {
+        "key": "response_style_brief_lead_with_key_points",
+        "title": "简短回答并先说重点",
+        "value": "回答尽量简短，先说重点。",
+        "kind": "preference",
+        "scope": "global",
+        "quote": "回答尽量简短，先说重点。",
+        "source_id": "4eef0398f54548fcaadedd5f471342d5",
+        "event_time": "2026-12-30T13:34:00.792+00:00"
+      }
+    ],
+    "saved": [
+      {
+        "key": "response_style_brief_lead_with_key_points",
+        "value": "回答尽量简短，先说重点。",
+        "kind": "preference",
+        "scope": "global",
+        "status": "active"
+      }
+    ]
+  },
+  "session2": {
+    "question": "我希望你怎么回答？",
+    "memories_used": [
+      {
+        "id": "6f42067974b440e3b5b9ca7ffa1d68c6",
+        "key": "response_style_brief_lead_with_key_points",
+        "scope": "global",
+        "title": "简短回答并先说重点",
+        "value": "回答尽量简短，先说重点。",
+        "kind": "preference",
+        "source_id": "4eef0398f54548fcaadedd5f471342d5",
+        "quote": "回答尽量简短，先说重点。",
+        "event_time": "2026-12-30T13:34:00.792+00:00",
+        "created": "2026-12-30T13:34:15.411+00:00",
+        "status": "active",
+        "previous_id": null
+      }
+    ],
+    "answer": "根据现有记录，你希望我回答尽量简短、先说重点：先给结论，少铺垫。"
+  },
+  "run_usage": {
+    "run1": [
+      {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cached_tokens": 0,
+        "completion_thinking_tokens": 634,
+        "completion_tokens": 651,
+        "credit": 0,
+        "original_credit": 0.05,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 306,
+        "prompt_cache_write_tokens": 0,
+        "prompt_tokens": 306,
+        "total_tokens": 957
+      },
+      {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cached_tokens": 0,
+        "completion_thinking_tokens": 696,
+        "completion_tokens": 755,
+        "credit": 0,
+        "original_credit": 0.06,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 321,
+        "prompt_cache_write_tokens": 0,
+        "prompt_tokens": 321,
+        "total_tokens": 1076
+      }
+    ],
+    "run2": [
+      {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cached_tokens": 0,
+        "completion_thinking_tokens": 947,
+        "completion_tokens": 971,
+        "credit": 0,
+        "original_credit": 0.08,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 475,
+        "prompt_cache_write_tokens": 0,
+        "prompt_tokens": 475,
+        "total_tokens": 1446
+      }
+    ]
+  }
+}
